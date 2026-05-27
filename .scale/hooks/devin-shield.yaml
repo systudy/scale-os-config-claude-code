@@ -1,0 +1,27 @@
+# SCALE Shield — Devin Configuration
+# 生成于 SCALE OS Engine 2.0
+# 严格模式: enforcement (exit 2 blocks)
+# 注意: 此配置仅对 Devin harness 有效。Claude Code 请使用 .claude/settings.json 中的 hooks。
+
+rules:
+  protected_paths:
+    source: .scale/policies.json
+    action: block
+
+  dangerous_commands:
+    source: .scale/policies.json
+    deny_patterns:
+      - "rm -rf /"
+      - "DROP TABLE"
+      - "TRUNCATE TABLE"
+    action: block
+
+  quality_gate:
+    on_edit: run_test_suite
+    state_file: .hook-state/last_quality_gate.json
+    completion_check: block_if_failed
+
+  context_injection:
+    on_session_start: load_instincts
+    instinct_dir: .scale/instincts/
+    audit_file: .scale/audit/session-end.jsonl

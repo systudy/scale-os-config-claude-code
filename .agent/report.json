@@ -1,0 +1,123 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-05-27T06:18:14.521Z",
+  "project": {
+    "name": "全能型架构",
+    "type": "universal",
+    "stack": "python",
+    "techStack": [
+      "TypeScript",
+      "Node.js",
+      "Python",
+      "React",
+      "Docker",
+      "openpyxl",
+      "python-docx",
+      "python-pptx",
+      "Markdown",
+      "AI API",
+      "pandas"
+    ]
+  },
+  "agent": {
+    "id": "claude-code",
+    "supportLevel": "full",
+    "configType": "claude-code",
+    "capability": {
+      "supportLevel": "full",
+      "memoryFiles": [
+        "CLAUDE.md"
+      ],
+      "configFiles": [
+        ".claude/settings.json"
+      ],
+      "supportsHooks": true,
+      "supportsMcp": true,
+      "supportsPermissions": true,
+      "supportsSkills": true,
+      "supportsStopHook": true
+    }
+  },
+  "workflow": {
+    "scenarioMode": "standard",
+    "enableTDD": true,
+    "enableHooks": true,
+    "enableMCP": true,
+    "enableKnowledgeDoc": true
+  },
+  "skills": {
+    "selected": [
+      "deep-interview",
+      "tdd",
+      "verification",
+      "mcp-memory",
+      "mcp-fetch",
+      "web-access",
+      "systematic-debugging",
+      "review",
+      "cli-ripgrep",
+      "graphify",
+      "autoplan",
+      "autopilot",
+      "openwolf",
+      "rtk",
+      "ppt-master",
+      "memect-ppx",
+      "html-anything",
+      "writing-plans",
+      "agency-engineering-engineering-devops-automator",
+      "agency-engineering-engineering-technical-writer",
+      "agency-engineering-engineering-sre",
+      "agency-engineering-engineering-wechat-mini-program-developer"
+    ],
+    "supported": [
+      "openwolf",
+      "rtk",
+      "ppt-master",
+      "html-anything",
+      "memect-ppx",
+      "graphify",
+      "systematic-debugging",
+      "deep-interview",
+      "autoplan",
+      "writing-plans",
+      "autopilot",
+      "tdd",
+      "verification",
+      "review",
+      "mcp-memory",
+      "mcp-fetch",
+      "cli-ripgrep",
+      "web-access",
+      "openwolf",
+      "agency-engineering-engineering-devops-automator",
+      "agency-engineering-engineering-sre",
+      "agency-engineering-engineering-technical-writer",
+      "agency-engineering-engineering-wechat-mini-program-developer"
+    ],
+    "unsupported": []
+  },
+  "mustRun": [
+    "bash scripts/validate-config.sh",
+    "bash scripts/tests/run.sh",
+    "bash scripts/gates/all.sh --dry-run",
+    "bash scripts/workflow/verify.sh default"
+  ],
+  "qualityGovernance": {
+    "contract": ".scale/quality-contract.json",
+    "skillRegistry": ".scale/skills-registry.json",
+    "templates": [
+      "docs/workflow/templates/mini-prd.md",
+      "docs/workflow/templates/task-summary.md",
+      "docs/workflow/templates/vibe-prompts.md",
+      "docs/workflow/templates/resource-governance.md",
+      "docs/standards/ENGINEERING_RULES.md"
+    ],
+    "rule": "Rules in agent docs are advisory unless backed by commands, gates, templates, or explicit evidence requirements."
+  },
+  "honestyRules": [
+    "Do not claim tests passed unless the command was actually run and exited 0.",
+    "Dry-run does not prove quality gates passed.",
+    "Skipped or missing tools must be listed as unverified items."
+  ]
+}

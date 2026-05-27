@@ -1,0 +1,347 @@
+{
+  "version": "1.0",
+  "policy": {
+    "discovery": "任务开始时只读取技能名称、说明、触发条件；需要时再打开 SKILL.md。",
+    "install": "安装前必须检查来源、脚本、权限、依赖和 lockfile 变化；禁止 curl | bash。",
+    "execution": "按任务阶段组合最小技能集，避免把无关技能塞进主上下文。",
+    "evidence": "M/L/CRITICAL 任务在 summary.md 记录 skills_used、失败原因和替代方案。"
+  },
+  "entries": [
+    {
+      "id": "openwolf",
+      "name": "🐺 OpenWolf",
+      "category": "memory",
+      "tier": "recommended",
+      "status": "installable",
+      "sourceRepo": "https://github.com/cytostack/openwolf",
+      "trigger": "项目Token消耗过大或需要持久化上下文记忆时",
+      "safety": "review-before-install",
+      "installCommand": "npm install -g openwolf && openwolf init",
+      "riskFlags": [
+        "global-install"
+      ],
+      "recommendedAction": "review command, lock version, and prefer isolated install"
+    },
+    {
+      "id": "rtk",
+      "name": "⚡ RTK (Rust Token Killer)",
+      "category": "token-optimization",
+      "tier": "recommended",
+      "status": "installable",
+      "sourceRepo": "https://github.com/rtk-ai/rtk",
+      "trigger": "AI代理执行Shell命令产生大量冗余输出时",
+      "safety": "review-before-install",
+      "installCommand": "brew install rtk && rtk init -g",
+      "riskFlags": [],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "ppt-master",
+      "name": "📊 PPT Master",
+      "category": "document-generation",
+      "tier": "recommended",
+      "status": "installable",
+      "sourceRepo": "https://github.com/hugohe3/ppt-master",
+      "trigger": "需要从文档生成可编辑PPT演示文稿时",
+      "safety": "review-before-install",
+      "installCommand": "git clone https://github.com/hugohe3/ppt-master.git && pip install -r requirements.txt",
+      "riskFlags": [],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "html-anything",
+      "name": "🌐 HTML Anything",
+      "category": "design",
+      "tier": "optional",
+      "status": "installable",
+      "sourceRepo": "https://github.com/nexu-io/html-anything",
+      "trigger": "需要生成精美HTML文档或发布到中文内容平台时",
+      "safety": "review-before-install",
+      "installCommand": "git clone https://github.com/nexu-io/html-anything.git && pnpm install",
+      "riskFlags": [],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "memect-ppx",
+      "name": "📄 memect-ppx",
+      "category": "knowledge",
+      "tier": "optional",
+      "status": "installable",
+      "sourceRepo": "https://github.com/memect/memect-ppx",
+      "trigger": "需要解析PDF文档或提取扫描件文字时",
+      "safety": "review-before-install",
+      "installCommand": "pip install memect-ppx",
+      "riskFlags": [],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "graphify",
+      "name": "Graphify",
+      "category": "context",
+      "tier": "recommended",
+      "status": "reference",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "项目结构复杂时",
+      "safety": "review-before-install",
+      "installCommand": "pip install graphifyy && graphify install",
+      "riskFlags": [],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "systematic-debugging",
+      "name": "Systematic Debugging (Superpowers)",
+      "category": "context",
+      "tier": "core",
+      "status": "reference",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "修复bug连续2次失败",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/obra/superpowers 仓库 README 安装",
+      "riskFlags": [
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "deep-interview",
+      "name": "Deep Interview (OMC)",
+      "category": "planning",
+      "tier": "recommended",
+      "status": "reference",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "需求模糊时",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/Yeachan-Heo/oh-my-claudecode 仓库 README 安装",
+      "riskFlags": [
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "autoplan",
+      "name": "Autoplan (gstack)",
+      "category": "planning",
+      "tier": "optional",
+      "status": "reference",
+      "sourceRepo": null,
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/garrytan/gstack 仓库 README 安装",
+      "riskFlags": [
+        "unknown-source",
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "writing-plans",
+      "name": "Writing Plans (Superpowers)",
+      "category": "planning",
+      "tier": "recommended",
+      "status": "reference",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "L级任务规划阶段",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/obra/superpowers 仓库 README 安装",
+      "riskFlags": [
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "autopilot",
+      "name": "Autopilot (OMC)",
+      "category": "execution",
+      "tier": "recommended",
+      "status": "reference",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "确定性高的重复任务",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/Yeachan-Heo/oh-my-claudecode 仓库 README 安装",
+      "riskFlags": [
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "tdd",
+      "name": "TDD (Superpowers)",
+      "category": "quality",
+      "tier": "core",
+      "status": "reference",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "写任何新代码时",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/obra/superpowers 仓库 README 安装",
+      "riskFlags": [
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "verification",
+      "name": "Verification (Superpowers)",
+      "category": "quality",
+      "tier": "core",
+      "status": "reference",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "声称完成前必须验证",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/obra/superpowers 仓库 README 安装",
+      "riskFlags": [
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "review",
+      "name": "Review (gstack)",
+      "category": "quality",
+      "tier": "recommended",
+      "status": "reference",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "提交PR前",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/garrytan/gstack 仓库 README 安装",
+      "riskFlags": [
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "mcp-memory",
+      "name": "Memory MCP",
+      "category": "mcp",
+      "tier": "optional",
+      "status": "reference",
+      "sourceRepo": null,
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "claude mcp add memory -- npx -y @modelcontextprotocol/server-memory",
+      "riskFlags": [
+        "unknown-source"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "mcp-fetch",
+      "name": "Fetch MCP",
+      "category": "mcp",
+      "tier": "optional",
+      "status": "reference",
+      "sourceRepo": null,
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "claude mcp add fetch -- npx -y @modelcontextprotocol/server-fetch",
+      "riskFlags": [
+        "unknown-source"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "cli-ripgrep",
+      "name": "ripgrep (rg)",
+      "category": "cli",
+      "tier": "optional",
+      "status": "reference",
+      "sourceRepo": null,
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "brew install ripgrep",
+      "riskFlags": [
+        "unknown-source"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "web-access",
+      "name": "web-access",
+      "category": "search",
+      "tier": "optional",
+      "status": "reference",
+      "sourceRepo": null,
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "git clone --depth 1 https://github.com/eze-is/web-access.git ~/.claude/skills/web-access",
+      "riskFlags": [
+        "unknown-source"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "openwolf",
+      "name": "OpenWolf",
+      "category": "memory",
+      "tier": "recommended",
+      "status": "installable",
+      "sourceRepo": "https://github.com/cytostack/openwolf",
+      "trigger": "大型项目需要上下文优化时",
+      "safety": "review-before-install",
+      "installCommand": "参照 https://github.com/cytostack/openwolf README 安装",
+      "riskFlags": [
+        "manual-review"
+      ],
+      "recommendedAction": "review source before install or execution"
+    },
+    {
+      "id": "agency-engineering-engineering-devops-automator",
+      "name": "🚀 DevOps 自动化师",
+      "category": "role-preset",
+      "tier": "recommended",
+      "status": "installable",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "./scripts/install.sh --tool claude-code",
+      "riskFlags": [
+        "installer-script"
+      ],
+      "recommendedAction": "review command, lock version, and prefer isolated install"
+    },
+    {
+      "id": "agency-engineering-engineering-sre",
+      "name": "🛠️ SRE (站点可靠性工程师)",
+      "category": "role-preset",
+      "tier": "recommended",
+      "status": "installable",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "./scripts/install.sh --tool claude-code",
+      "riskFlags": [
+        "installer-script"
+      ],
+      "recommendedAction": "review command, lock version, and prefer isolated install"
+    },
+    {
+      "id": "agency-engineering-engineering-technical-writer",
+      "name": "✍️ 技术文档工程师",
+      "category": "role-preset",
+      "tier": "recommended",
+      "status": "installable",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "./scripts/install.sh --tool claude-code",
+      "riskFlags": [
+        "installer-script"
+      ],
+      "recommendedAction": "review command, lock version, and prefer isolated install"
+    },
+    {
+      "id": "agency-engineering-engineering-wechat-mini-program-developer",
+      "name": "💬 微信小程序开发者",
+      "category": "role-preset",
+      "tier": "core",
+      "status": "installable",
+      "sourceRepo": "https://github.com/jnMetaCode/agency-agents-zh",
+      "trigger": "任务语义明确相关时使用",
+      "safety": "review-before-install",
+      "installCommand": "./scripts/install.sh --tool claude-code",
+      "riskFlags": [
+        "installer-script"
+      ],
+      "recommendedAction": "review command, lock version, and prefer isolated install"
+    }
+  ]
+}

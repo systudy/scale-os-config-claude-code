@@ -1,0 +1,24 @@
+{
+  "_comment": "SCALE Shield 策略配置 — 由 SCALE OS Engine 2.0 生成",
+  "version": "2.0",
+  "protectedPaths": [
+    "\\.env.*",
+    ".*migration.*",
+    ".*schema\\.(sql|prisma|ts)",
+    "\\.scale/.*",
+    "\\.claude/settings\\.json"
+  ],
+  "deniedCommands": [
+    "rm\\s+-rf\\s+/",
+    "DROP\\s+TABLE",
+    "TRUNCATE\\s+TABLE",
+    "DELETE\\s+FROM\\s+[^\\s]+\\s*;",
+    "format\\s+[A-Za-z]:\\\\",
+    "dd\\s+if=.*of=/dev",
+    "chmod\\s+-R\\s+777\\s+/"
+  ],
+  "requiredGates": [
+    "G4-lint",
+    "G5-test"
+  ]
+}

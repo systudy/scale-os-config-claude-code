@@ -1,0 +1,162 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Bash(pytest:*)",
+      "Bash(ruff check .:*)",
+      "Bash(pip install -e .:*)",
+      "Bash(git diff:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Write(.claude/**)",
+      "Write(src/**)",
+      "Edit(src/**)",
+      "MultiEdit(src/**)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(curl | bash:*)",
+      "Bash(DROP:*)",
+      "Bash(TRUNCATE:*)",
+      "Write(.env*)"
+    ]
+  },
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory"
+      ]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./_____"
+      ]
+    },
+    "fetch": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-fetch"
+      ]
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'echo \"[SCALE SHIELD 🛡️] 会话启动 — 注入上下文...\"; if [ -f \".scale/policies.json\" ]; then echo \"[SHIELD] 策略文件已加载: .scale/policies.json\"; fi; if [ -f \".hook-state/last_quality_gate.json\" ]; then LAST_RESULT=$(node -e \"try{const s=JSON.parse(require(\\\"fs\\\").readFileSync(\\\".hook-state/last_quality_gate.json\\\",\\\"utf8\\\"));console.log(s.testResult)}catch(e){console.log(\\\"none\\\")}\" 2>/dev/null); echo \"[SHIELD] 上次质量门控: $LAST_RESULT\"; fi; INSTINCT_DIR=\".scale/instincts\"; if [ -d \"$INSTINCT_DIR\" ]; then INSTINCTS=$(find \"$INSTINCT_DIR\" -name \"*.yaml\" -o -name \"*.yml\" 2>/dev/null | head -10); if [ -n \"$INSTINCTS\" ]; then echo \"[CORTEX 🧠] 注入高置信度本能...\"; while IFS= read -r f; do if [ -z \"$f\" ]; then continue; fi; CONF=$(node -e \"try{const y=require(\\\"fs\\\").readFileSync(\\\"$f\\\",\\\"utf8\\\");const m=y.match(/confidence:\\s*([0-9.]+)/);console.log(m?m[1]:\\\"0\\\")}catch(e){console.log(\\\"0\\\")}\" 2>/dev/null || echo \"0\"); if [ \"$(node -e \"console.log(parseFloat(process.argv[1])>=0.7?1:0)\" \"$CONF\" 2>/dev/null)\" = \"1\" ]; then TRIGGER=$(node -e \"try{const y=require(\\\"fs\\\").readFileSync(\\\"$f\\\",\\\"utf8\\\");const m=y.match(/trigger:\\s*\\\"(.+?)\\\"/);console.log(m?m[1]:\\\"\\\")}catch(e){console.log(\\\"\\\")}\" 2>/dev/null); echo \"[INSTINCT] 触发: $TRIGGER (置信度: $CONF)\"; fi; done <<< \"$INSTINCTS\"; fi; fi; if [ -f \".scale/audit/session-end.jsonl\" ]; then LAST_SESSION=$(tail -1 \".scale/audit/session-end.jsonl\" 2>/dev/null); if [ -n \"$LAST_SESSION\" ]; then echo \"[CORTEX 🧠] 上次会话记录已加载\"; fi; fi; echo \"[SCALE SHIELD 🛡️] 上下文注入完成\"; exit 0'",
+            "timeout": 10000
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'echo \"[SCALE] 认知工作流提醒: 1.扫描技能 2.确认任务级别 3.执行5阶段流程\"; echo \"输出格式: [SKILL SCAN] ✓ | [EXPLORE] ✓ | [PLAN] ✓ | ...\"'",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'FILEPATH=\"${CLAUDE_FILE_PATH:-$FILEPATH}\"; if [ -z \"$FILEPATH\" ]; then exit 0; fi; POLICY_FILE=\".scale/policies.json\"; if [ ! -f \"$POLICY_FILE\" ]; then exit 0; fi; PROTECTED=$(node -e \"try{const p=JSON.parse(require(\\\"fs\\\").readFileSync(\\\".scale/policies.json\\\",\\\"utf8\\\"));(p.protectedPaths||[]).forEach(x=>console.log(x))}catch(e){}\" 2>/dev/null); if [ -z \"$PROTECTED\" ]; then exit 0; fi; while IFS= read -r pattern; do if [ -z \"$pattern\" ]; then continue; fi; if echo \"$FILEPATH\" | grep -qE \"$pattern\"; then echo \"[SCALE SHIELD 🛡️] BLOCKED: 受保护路径 $FILEPATH 匹配规则 $pattern — 需要人工确认\"; exit 2; fi; done <<< \"$PROTECTED\"; exit 0'",
+            "timeout": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'TOOL=\"${CLAUDE_TOOL_NAME:-}\"; if [ \"$TOOL\" != \"Bash\" ]; then exit 0; fi; INPUT=\"${CLAUDE_TOOL_INPUT:-}\"; if ! echo \"$INPUT\" | grep -qE \"git\\\\s+commit\"; then exit 0; fi; EVIDENCE_DIR=\".scale/evidence\"; REQUIRED_GATES_FILE=\".scale/policies.json\"; if [ ! -f \"$REQUIRED_GATES_FILE\" ]; then exit 0; fi; REQUIRED=$(node -e \"try{const p=JSON.parse(require(\\\"fs\\\").readFileSync(\\\".scale/policies.json\\\",\\\"utf8\\\"));(p.requiredGates||[]).forEach(x=>console.log(x))}catch(e){}\" 2>/dev/null); if [ -z \"$REQUIRED\" ]; then exit 0; fi; MISSING=\"\"; while IFS= read -r gate; do if [ -z \"$gate\" ]; then continue; fi; if [ ! -f \"$EVIDENCE_DIR/$gate.passed\" ]; then MISSING=\"$MISSING $gate\"; fi; done <<< \"$REQUIRED\"; if [ -n \"$MISSING\" ]; then echo \"[SCALE SHIELD 🛡️] BLOCKED: git commit 被拦截 — 缺少门控证据:$MISSING — 请先通过所有必需门控\"; exit 2; fi; exit 0'",
+            "timeout": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'INPUT=\"${CLAUDE_TOOL_INPUT:-}\"; if [ -z \"$INPUT\" ]; then exit 0; fi; POLICY_FILE=\".scale/policies.json\"; if [ ! -f \"$POLICY_FILE\" ]; then exit 0; fi; DENY_PATTERNS=$(node -e \"try{const p=JSON.parse(require(\\\"fs\\\").readFileSync(\\\".scale/policies.json\\\",\\\"utf8\\\"));(p.deniedCommands||[]).forEach(x=>console.log(x))}catch(e){}\" 2>/dev/null); if [ -z \"$DENY_PATTERNS\" ]; then exit 0; fi; while IFS= read -r pattern; do if [ -z \"$pattern\" ]; then continue; fi; if echo \"$INPUT\" | grep -qE \"$pattern\"; then echo \"[SCALE SHIELD 🛡️] BLOCKED: 危险命令检测 — 匹配规则: $pattern — 此操作被策略禁止\"; exit 2; fi; done <<< \"$DENY_PATTERNS\"; exit 0'",
+            "timeout": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'FILEPATH=\"${CLAUDE_FILE_PATH:-$FILEPATH}\"; if [ -z \"$FILEPATH\" ]; then exit 0; fi; if echo \"$FILEPATH\" | grep -qE \"(src/|lib/)\" && ! echo \"$FILEPATH\" | grep -qE \"(test|spec|__tests__)\"; then TEST_FILE=$(echo \"$FILEPATH\" | sed -E \"s/(src|lib)/__tests__/\" | sed -E \"s/\\.(ts|tsx|js|jsx)/.test.\\1/\"); if [ ! -f \"$TEST_FILE\" ]; then echo \"[SCALE TDD] ⚠️ 实现文件 $FILEPATH 无对应测试 — 请先编写测试 (RED)\"; fi; fi; exit 0'",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'STATE_DIR=\".hook-state\"; mkdir -p \"$STATE_DIR\"; STATE_FILE=\"$STATE_DIR/last_quality_gate.json\"; TOOL=\"${CLAUDE_TOOL_NAME:-}\"; FILEPATH=\"${CLAUDE_FILE_PATH:-$FILEPATH}\"; if echo \"$TOOL\" | grep -qE \"Write|Edit|MultiEdit\"; then LINT_RESULT=\"unknown\"; if [ -n \"$FILEPATH\" ] && [ -f \"$FILEPATH\" ]; then LINT_OUTPUT=$(ruff check \"$FILEPATH\" 2>&1) && LINT_RESULT=\"passed\" || LINT_RESULT=\"warnings\"; if [ -n \"$LINT_OUTPUT\" ]; then echo \"[SCALE SHIELD 🛡️] Lint: $FILEPATH — $LINT_RESULT\"; fi; else LINT_RESULT=\"skipped\"; fi; node -e \"const fs=require(\\\"fs\\\"); const state={timestamp:new Date().toISOString(),tool:process.argv[1],lintResult:process.argv[2],file:process.argv[3]||\\\"unknown\\\"}; fs.writeFileSync(\\\"$STATE_FILE\\\",JSON.stringify(state,null,2))\" \"$TOOL\" \"$LINT_RESULT\" \"$FILEPATH\"; fi; exit 0'",
+            "timeout": 15000
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'STATE_FILE=\".hook-state/last_quality_gate.json\"; if [ ! -f \"$STATE_FILE\" ]; then echo \"[SCALE SHIELD 🛡️] 无文件编辑记录 — 只读任务，跳过质量门控\"; exit 0; fi; RESULT=$(node -e \"try{const s=JSON.parse(require(\\\"fs\\\").readFileSync(\\\"$STATE_FILE\\\",\\\"utf8\\\"));console.log(s.lintResult||s.testResult||\\\"unknown\\\")}catch(e){console.log(\\\"unknown\\\")}\" 2>/dev/null); if [ \"$RESULT\" = \"failed\" ]; then echo \"[SCALE SHIELD 🛡️] BLOCKED: 质量门控未通过 — 不可声称任务完成\"; exit 2; fi; exit 0'",
+            "timeout": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null; if [ -f scripts/gates/all.sh ]; then bash scripts/gates/all.sh || { echo \"[SCALE ⚠️] 门控未通过 — 建议修复后再声称完成\"; exit 1; }; else echo \"[SCALE ℹ️] scripts/gates/all.sh 不存在 — 跳过门控检查\"; exit 0; fi'",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'AUDIT_DIR=\".scale/audit\"; mkdir -p \"$AUDIT_DIR\"; AUDIT_FILE=\"$AUDIT_DIR/session-end.jsonl\"; RECORD=$(node -e \"const r={timestamp:new Date().toISOString(),event:\\\"session_end\\\",hookVersion:\\\"2.0\\\",shieldActive:true};console.log(JSON.stringify(r))\"); echo \"$RECORD\" >> \"$AUDIT_FILE\"; echo \"[SCALE SHIELD 🛡️] 会话审计记录已写入 $AUDIT_FILE\"; exit 0'",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
+  }
+}
